@@ -23,6 +23,39 @@ In the app, set the bed size, measure the marks with the tape instead of the las
 
 **Move on when:** projected 1000 mm measures within 2 mm everywhere, and you have sewn a garment cut this way.
 
+## Low-budget stage 1: 3 m ceiling, trousers and shirts
+
+Use a **1200 × 800 mm table and cut the cloth folded in half**. Each cut gives a matching left and right piece, and the
+smaller picture suits an ordinary projector.
+
+With the table at 0.85 m and the lens at 2.85 m there is 2.0 m of throw:
+
+| Projector picture | Widest throw ratio that still fits | One pixel on the cloth |
+|---|---|---|
+| 1920 × 1080 | 1.40 | 0.74 mm |
+| 1280 × 800 | 1.56 | 1.00 mm |
+| 1024 × 768 (older office projector) | 1.66 | 1.17 mm |
+| 854 × 480 (cheapest mini projectors) | 1.40 | 1.67 mm; too coarse |
+
+The projector's lowest throw ratio must be **at or below** the figure shown. Go by *native* resolution: "1080p support"
+only means it accepts the signal. Check that the projector may point straight down, because some lamp models overheat.
+
+One 2440 × 1220 mm plywood sheet makes a 1220 × 800 mm top with material left for the frame.
+
+In the app:
+
+1. Cut step, Machine settings: bed length 1200, bed width 800.
+2. Fabric step: length 1200; width is half the cloth width (750 for 1500 mm cloth, 575 for 1150 mm).
+3. Pattern step: for each piece marked 2, set the number to 1 and untick the mirror box. The fold makes the second one.
+4. For a piece needed only once, cut it from a single layer afterwards.
+
+Trial layout of the sample trousers on folded cloth: from 1500 mm cloth, all but the pocket fit on the table at once;
+from 1150 mm cloth, all but the front. Slide the cloth along and cut the rest. In total that used about 1.24 m and
+1.91 m of cloth.
+
+Do not order stage 2 parts until this table is earning or saving money. A later machine at this size would also be
+smaller and cheaper than the full-size one below.
+
 ## Stage 2: small test machine with a pen
 
 Bed about 600 × 600 mm. This proves the electronics, software and blade steering cheaply. The controller, motors,
