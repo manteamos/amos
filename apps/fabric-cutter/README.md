@@ -20,6 +20,11 @@ To try it without hardware: **Load sample trousers**, **Arrange automatically**,
 5. **Cut**: dry run with the knife up, then cut. Talks over USB to GRBL-family controllers that have an A axis
    (FluidNC, grblHAL), or saves G-code. Standard Grbl on an Arduino Uno has no A axis and will not work.
 
+## Building the machine
+
+Start with [docs/build-plan.md](docs/build-plan.md): four stages with a shopping list for each.
+The design figures and safety rules are in [docs/hardware.md](docs/hardware.md).
+
 ## Code
 
 | Path | Purpose |
