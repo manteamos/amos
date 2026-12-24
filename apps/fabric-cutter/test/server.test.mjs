@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createServer, request } from 'node:http';
 
 const PORT = 5197, BASE = `http://localhost:${PORT}`;
@@ -9,7 +10,7 @@ const claude = createServer((req, res) => { req.resume(); req.on('end', () => { 
 let server;
 test.before(async () => {
   await new Promise((r) => claude.listen(0, '127.0.0.1', r));
-  server = spawn(process.execPath, [new URL('../tools/serve.mjs', import.meta.url).pathname], { env: { ...process.env, PORT, ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: `http://127.0.0.1:${claude.address().port}`, NO_PROXY: '127.0.0.1' } });
+  server = spawn(process.execPath, [fileURLToPath(new URL('../tools/serve.mjs', import.meta.url))], { env: { ...process.env, PORT, ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: `http://127.0.0.1:${claude.address().port}`, NO_PROXY: '127.0.0.1' } });
   await new Promise((r) => server.stdout.once('data', r));
 });
 test.after(() => { server.kill(); claude.close(); });

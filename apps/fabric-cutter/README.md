@@ -7,6 +7,8 @@ for reading a style from a photo.
     npm install        # once
     npm start          # then open http://localhost:5180 in Chrome or Edge
 
+On Windows you can double-click `start-windows.bat` instead. Keep its window open while you use the app.
+
 To try it without hardware: **Load sample trousers**, **Arrange automatically**, then on the Cut step choose
 **Use simulated machine**, **Home**, **Cut**.
 

@@ -45,4 +45,7 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end('Not found');
   }
+}).on('error', (e) => {
+  console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use. The app may already be running: try http://localhost:${port}, or close the other window first.` : `Could not start: ${e.message}`);
+  process.exit(1);
 }).listen(port, '127.0.0.1', () => console.log(`Fabric cutter: http://localhost:${port}`));
