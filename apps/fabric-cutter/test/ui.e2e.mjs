@@ -4,9 +4,13 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
+const fittings = mkdtempSync(join(tmpdir(), 'fittings-'));
 const PORT = 5199, shots = process.env.SHOTS;
 let sent = null;
 const claude = createServer(async (req, res) => { // stand-in for the Claude API
@@ -18,7 +22,7 @@ const claude = createServer(async (req, res) => { // stand-in for the Claude API
   res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: sent.model, content: [{ type: 'text', text: JSON.stringify(answer) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }));
 });
 await new Promise((r) => claude.listen(0, '127.0.0.1', r));
-const server = spawn(process.execPath, [fileURLToPath(new URL('../tools/serve.mjs', import.meta.url))], { env: { ...process.env, PORT, ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: `http://127.0.0.1:${claude.address().port}`, NO_PROXY: '127.0.0.1' }, stdio: 'pipe' });
+const server = spawn(process.execPath, [fileURLToPath(new URL('../tools/serve.mjs', import.meta.url))], { env: { ...process.env, PORT, FITTINGS_DIR: fittings, BLENDER_PATH: fileURLToPath(new URL('./fake-blender.sh', import.meta.url)), ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: `http://127.0.0.1:${claude.address().port}`, NO_PROXY: '127.0.0.1' }, stdio: 'pipe' });
 await new Promise((r) => server.stdout.once('data', r));
 const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 try {
@@ -44,6 +48,14 @@ try {
   await page.waitForSelector('#pieces li:nth-child(8)');
   assert.ok(await page.locator('#result .good').isVisible());
   await shot(page, '0-maker');
+
+  // Virtual fitting, with a stand-in for Blender; changing a measurement clears the old result.
+  await page.click('#tryon');
+  await page.waitForSelector('#zones li:has-text("Hip: tight, 6.0 cm smaller than the body")');
+  assert.equal(await page.locator('#fit img').count(), 2);
+  await shot(page, '0b-fitting');
+  await page.fill('[data-measure=waist]', '35'); await page.press('[data-measure=waist]', 'Tab');
+  assert.equal(await page.locator('#fit *').count(), 0);
 
   // Photo: the server talks to a stand-in for Claude that says "short-sleeved shirt".
   const jpeg = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; c.getContext('2d').fillRect(0, 0, 900, 900); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
@@ -146,4 +158,4 @@ try {
   await page.waitForFunction(() => document.querySelector('#stats dd')?.textContent === '10 of 10');
   assert.deepEqual(errors, []);
   console.log('UI flow passed');
-} finally { await browser.close(); server.kill(); claude.close(); }
+} finally { await browser.close(); server.kill(); claude.close(); rmSync(fittings, { recursive: true, force: true }); }

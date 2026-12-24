@@ -34,6 +34,17 @@ For cloth folded in half, choose **Folded** and cut, then **Remaining pieces** a
 sewn or fitted on a person. Trousers: fit, pleats, front and back pockets. Shirts and kaftan tops: fit, sleeves,
 collar, opening, chest pockets, yoke, hem. Linings, interfacing and embroidery are not drafted.
 
+### Trying it on in Blender
+
+After drafting, press **Try it on (Blender)**. The app sews the main pieces together on a body made from the
+measurements and colours the cloth: blue is comfortable, yellow snug, red tight. **Look around it in Blender** opens
+the result in 3D. It needs Blender 4.2 or newer, found automatically; if not, set `BLENDER_PATH` in `.env`.
+
+The body is a simple shape, and pockets, collars, cuffs, pleats and cloth type are ignored, so use it to catch big
+mistakes, not to approve a fit. The crotch seam reads tight on all trousers so far; whether the pattern or the simple
+body causes that is not known until a pair is sewn. Results, which include the measurements, stay in `fittings/`, which Git ignores.
+`npm run test:blender` checks that it works with the Blender on this computer.
+
 ### Reading photos
 
 This uses the Claude API, which needs internet, a Claude Console account with credit, and one of these:
@@ -58,6 +69,7 @@ The design figures and safety rules are in [docs/hardware.md](docs/hardware.md).
 | `src/core/dxf.js` | pattern import |
 | `src/core/style.js`, `draft.js` | style choices, measurements and pattern drafting |
 | `tools/serve.mjs`, `read-style.mjs` | local server and photo reader |
+| `tools/blender.mjs`, `tools/blender/fit.py` | virtual fitting |
 | `src/core/nest.js` | automatic layout and exact clash check |
 | `src/core/toolpath.js`, `gcode.js` | blade path, corner lifts, overcut, G-code |
 | `src/core/homography.js`, `vision.js` | projector and camera mapping, fabric detection |

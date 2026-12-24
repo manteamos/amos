@@ -11,7 +11,8 @@
     "start": "node tools/serve.mjs",
     "sample": "node tools/make-sample.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:ui": "node test/ui.e2e.mjs"
+    "test:ui": "node test/ui.e2e.mjs",
+    "test:blender": "node test/blender.check.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0"

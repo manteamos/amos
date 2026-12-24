@@ -138,7 +138,12 @@ function draftTrousers(m, s) {
     pieces, warnings, checks: [
       ['Inside leg, front and back', wantIn, pathLength(backIn)], ['Side seam, front and back', pathLength(frontSide), pathLength(backSide)],
       ['Waist and waistband', 2 * (dist(sideF, cf) - take + dist(sideB, cb) - dart), band - 40],
-    ], info: { crotch },
+    ], info: { crotch, waistRing: band - 40 },
+    // One leg's panels as named edges in loop order; the other leg is the mirror image.
+    fit: {
+      FRONT: { waist: [sideF, cf], crotch: [cf, [FH, vh], ...frontCrotch.slice(1)], inseam: frontIn, hem: [[uf + bf, hem], [uf - bf, hem]], side: upSide },
+      BACK: { waist: [sideB, cb], crotch: [cb, [BH, vh], ...backCrotch.slice(1)], inseam: backIn, hem: [[ub + bb, hem], [ub - bb, hem]], side: backSide.slice().reverse() },
+    },
   };
 }
 
@@ -147,7 +152,7 @@ function draftShirt(m, s) {
   const Q = (m.chest + ease) / 4, half = m.shoulder / 2;
   if (Q < half + 20) throw new Error('The shoulder is too wide for this chest. Check both, or choose a looser fit.');
   const QW = s.fit === 'slim' ? (m.waist + ease) / 4 : Math.max(Q, (m.waist + ease) / 4), QH = Math.max(QW, (m.hip + ease * 0.7) / 4);
-  let nw = m.neck / 5 - 3, fd = nw + 12, bd = 22;
+  let sleeveFit = null, nw = m.neck / 5 - 3, fd = nw + 12, bd = 22;
   const neckB = () => curve([0, bd], [nw * 0.55, bd], [nw * 0.92, bd * 0.6], [nw, 0]);
   const neckF = () => curve([0, fd], [nw * 0.62, fd], [nw, fd * 0.55], [nw, 0]);
   if (s.collar === 'none') { nw += 12; fd += 15; }
@@ -219,6 +224,9 @@ function draftShirt(m, s) {
     const sl = new Shape(b[b.length - 1]).to(b.slice().reverse()).to(f).to([c + end / 2, L]).to([c - end / 2, L], long ? SEAM : 25).close();
     pieces.push(piece('SLEEVE', 2, sl, { pair: true, notches: [[0, 0], along(f, (AF + 4) * 0.35), along(b, (AB + 4) * 0.35)], internals: long ? [[[c - end / 4, L], [c - end / 4, L - 110]]] : [] }));
     checks.push(['Sleeve head and armhole', pathLength(f) + pathLength(b), AF + AB + 8], ['Underarm seam, front and back', dist([wf, h], [c + end / 2, L]), dist([-wb, h], [c - end / 2, L])]);
+    // For fitting, the sleeve runs on to the full length, standing in for the cuff.
+    const E = m.sleeve, r2 = (a) => a.slice().reverse();
+    sleeveFit = { capFront: f, underFront: [f[f.length - 1], [c + end / 2, E]], hem: [[c + end / 2, E], [c - end / 2, E]], underBack: [[c - end / 2, E], b[b.length - 1]], capBack: r2(b) };
     if (long) {
       const len = m.wrist + 50 + 25;
       pieces.push(box('CUFF', 2, cuff * 2, len, { internals: [[[cuff, 0], [cuff, len]]] }));
@@ -245,7 +253,9 @@ function draftShirt(m, s) {
     }
   }
   if (+s.chestPocket) pieces.push(patch('CHEST POCKET', +s.chestPocket, 110, 130));
-  return { pieces, warnings, checks, info: { armhole: AF + AB, chest: 4 * Q } };
+  // Right half of each body panel, from the neck round to the centre hem.
+  const body = (neck, arm) => ({ neck, shoulder: [[nw, 0], sp], arm, side, hem });
+  return { pieces, warnings, checks, info: { armhole: AF + AB, chest: 4 * Q, sp, underarm: D }, fit: { FRONT: body(nf, armF), BACK: body(neckB(), armB), ...(sleeveFit && { SLEEVE: sleeveFit }) } };
 }
 
 /**
@@ -269,4 +279,10 @@ export function draft(garment, measures, style, cloth = 'open') {
   if (cloth === 'folded') r.pieces = r.pieces.filter(even).map((p) => ({ ...p, qty: p.qty / 2, pair: false }));
   if (cloth === 'single') r.pieces = r.pieces.filter((p) => !even(p));
   return r;
+}
+
+/** Panels, measurements and seam lines for a virtual fitting. Details that do not change the fit are left out. */
+export function fitting(garment, measures, style) {
+  const r = draft(garment, measures, style);
+  return { garment, measures: Object.fromEntries(Object.entries(measures).filter(([k]) => k in MEASURES[garment])), panels: r.fit, info: r.info };
 }
