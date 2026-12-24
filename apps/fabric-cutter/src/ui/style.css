@@ -1,0 +1,47 @@
+:root{--ink:#1d2430;--mute:#5d6675;--line:#d4d8de;--paper:#f5f6f7;--card:#fff;--blue:#1f5fbf;--red:#b3261e;--green:#1d7a45;--amber:#8a5a00}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;flex-direction:column;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+header{display:flex;gap:20px;align-items:center;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;margin:0}h2{font-size:14px;margin:20px 0 6px}
+nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+nav button{border:0;background:none;border-radius:6px;padding:9px 14px}
+nav button[aria-selected=true]{background:var(--ink);color:#fff}
+.files{display:flex;gap:6px}
+main{flex:1;display:flex;min-height:0}
+aside{width:340px;flex:none;overflow:auto;padding:14px;background:var(--card);border-right:1px solid var(--line)}
+.stage{flex:1;position:relative;min-width:0;background:#2b2f34}
+#view{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-3px}
+#hint{position:absolute;left:12px;bottom:12px;margin:0;padding:7px 12px;border-radius:6px;background:#11151bd9;color:#fff;pointer-events:none;max-width:80%}
+#hint:empty{display:none}
+button,.btn,select,input[type=number]{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:8px 12px;min-height:38px}
+button,.btn{cursor:pointer;display:inline-block;text-align:center}
+button:hover:not(:disabled),.btn:hover{border-color:var(--mute)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.btn:focus-within{outline:3px solid #7fb0ff;outline-offset:1px}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.danger{background:var(--red);border-color:var(--red);color:#fff}
+.wide{width:100%;margin-bottom:8px}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:end}.row>*{flex:1;min-width:0}
+label{font-size:13px;color:var(--mute);display:block;position:relative}
+label.btn{font-size:15px;color:inherit}label.btn.primary{color:#fff}
+label input[type=number],label select{display:block;width:100%;color:var(--ink);font-size:15px;margin-top:2px}
+label i{position:absolute;right:26px;bottom:9px;font-style:normal;color:var(--mute);pointer-events:none}
+.check{color:var(--ink);font-size:15px;margin:8px 0;padding-left:26px}.check input{position:absolute;left:0;top:3px;width:17px;height:17px;margin:0}
+p{margin:8px 0;color:var(--mute);font-size:13px}
+.note{border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px;color:var(--ink);background:#eef1f4}
+.note.bad{background:#fbe9e7;color:var(--red)}.note.warn{background:#fdf3dc;color:var(--amber)}.note.good{background:#e5f4ea;color:var(--green)}
+#pieces{list-style:none;padding:0;margin:14px 0}
+#pieces li{display:grid;grid-template-columns:58px 1fr 62px;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+#pieces canvas{width:58px;height:44px}#pieces small{display:block;color:var(--mute)}
+#pieces input[type=number]{width:62px;padding:6px}
+#pieces .check{grid-column:2/4;margin:0;font-size:13px;color:var(--mute)}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px;margin:14px 0}dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
+progress{width:100%;margin-bottom:8px}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;margin-bottom:8px}
+.jog{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.jog button{padding:8px 2px}
+.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.marks button{padding:6px 2px;font-size:13px}
+.marks button.set{border-color:var(--green);color:var(--green)}.marks button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,900px)}dialog::backdrop{background:#0008}
+dialog p{font-size:15px;color:var(--ink)}#camview{max-width:100%;max-height:60vh;background:#000;display:block;margin:10px 0}
+@media(max-width:800px){body{height:auto}main{flex-direction:column-reverse}aside{width:auto;border:0}.stage{height:55vh;flex:none}}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fabric cutter</title>
+<link rel="stylesheet" href="src/ui/style.css">
+</head>
+<body>
+<header>
+  <h1>Fabric cutter</h1>
+  <nav role="tablist" aria-label="Steps">
+    <button role="tab" data-tab="pattern">1 Pattern</button>
+    <button role="tab" data-tab="fabric">2 Fabric</button>
+    <button role="tab" data-tab="layout">3 Layout</button>
+    <button role="tab" data-tab="projector">4 Projector</button>
+    <button role="tab" data-tab="cut">5 Cut</button>
+  </nav>
+  <div class="files">
+    <button id="undo" title="Ctrl+Z">Undo</button>
+    <button id="save">Save project</button>
+    <label class="btn">Open project<input id="open" type="file" accept=".json" hidden></label>
+  </div>
+</header>
+<main>
+  <aside>
+    <section data-panel="pattern">
+      <label class="btn primary wide">Open pattern (DXF)<input id="dxf" type="file" accept=".dxf" hidden></label>
+      <button id="sample" class="wide">Load sample trousers</button>
+      <label>Drawing units
+        <select id="units"><option value="">As stated in the file</option><option value="1">Millimetres</option><option value="10">Centimetres</option><option value="25.4">Inches</option></select>
+      </label>
+      <div id="warnings"></div>
+      <ul id="pieces"></ul>
+    </section>
+    <section data-panel="fabric" hidden>
+      <h2>Size on the bed</h2>
+      <div class="row"><label>Length<input id="fabL" type="number" min="50" value="1800"><i>mm</i></label><label>Width<input id="fabW" type="number" min="50" value="1450"><i>mm</i></label></div>
+      <button id="rect" class="wide">Use this rectangle</button>
+      <h2>Real shape</h2>
+      <button id="trace" class="wide">Trace edge by clicking</button>
+      <button id="camera" class="wide">Find with camera</button>
+      <h2>Flaws to avoid</h2>
+      <div class="row"><button id="flaw">Mark a flaw</button><button id="noflaws">Clear flaws</button></div>
+      <h2>Cloth</h2>
+      <label class="check"><input type="checkbox" data-bind="fabric.oneWay"> One-way (nap, velvet, directional print)</label>
+      <label class="check"><input type="checkbox" data-bind="fabric.stripe.on"> Match stripes or checks</label>
+      <div id="stripes">
+        <div class="row"><label>Repeat, length<input type="number" min="0" step="0.5" data-bind="fabric.stripe.x"><i>mm</i></label><label>Repeat, width<input type="number" min="0" step="0.5" data-bind="fabric.stripe.y"><i>mm</i></label></div>
+        <div class="row"><label>Offset, length<input type="number" step="0.5" data-bind="fabric.stripe.ox"><i>mm</i></label><label>Offset, width<input type="number" step="0.5" data-bind="fabric.stripe.oy"><i>mm</i></label></div>
+        <p>Set a repeat to 0 to leave that direction free. Move the offsets until the projected lines sit on the cloth's own.</p>
+      </div>
+    </section>
+    <section data-panel="layout" hidden>
+      <button id="nest" class="primary wide">Arrange automatically</button>
+      <progress id="nestbar" max="1" value="0" hidden></progress>
+      <div class="row"><label>Between pieces<input type="number" min="0" max="50" step="0.5" data-bind="opts.gap"><i>mm</i></label><label>From the edge<input type="number" min="0" max="100" step="0.5" data-bind="opts.margin"><i>mm</i></label></div>
+      <label>Search time<input type="number" min="1" max="120" data-bind="opts.seconds"><i>s</i></label>
+      <dl id="stats"></dl>
+      <div id="tray"></div>
+      <div id="selected"></div>
+    </section>
+    <section data-panel="projector" hidden>
+      <button id="openproj" class="primary wide">Open projector window</button>
+      <p id="projstate"></p>
+      <h2>Line up with the bed</h2>
+      <div class="row"><label>Marks<select id="calcount"><option value="4">4</option><option value="9" selected>9 (more accurate)</option></select></label><button id="calstart">Start</button></div>
+      <div id="cal"></div>
+    </section>
+    <section data-panel="cut" hidden>
+      <div id="checks"></div>
+      <div class="row"><button id="connect">Connect by USB</button><button id="simulate">Use simulated machine</button></div>
+      <div id="machine"></div>
+      <details><summary>Cut settings</summary>
+        <div class="row"><label>Cutting speed<input type="number" min="100" max="60000" step="100" data-bind="cut.feed"><i>mm/min</i></label><label>Plunge speed<input type="number" min="50" max="20000" step="50" data-bind="cut.plungeFeed"><i>mm/min</i></label></div>
+        <div class="row"><label>Blade width<input type="number" min="0" max="20" step="0.1" data-bind="cut.bladeWidth"><i>mm</i></label><label>Overcut<input type="number" min="0" max="5" step="0.1" data-bind="cut.overcut"><i>mm</i></label></div>
+        <div class="row"><label>Cut height<input type="number" min="-5" max="5" step="0.1" data-bind="cut.zCut"><i>mm</i></label><label>Travel height<input type="number" min="1" max="60" step="0.5" data-bind="cut.zTravel"><i>mm</i></label></div>
+        <div class="row"><label>Lift at corners over<input type="number" min="5" max="90" data-bind="cut.cornerAngle"><i>°</i></label><label>Notch depth<input type="number" min="1" max="20" step="0.5" data-bind="cut.notchDepth"><i>mm</i></label></div>
+      </details>
+      <details><summary>Machine settings</summary>
+        <div class="row"><label>Bed length<input type="number" min="100" max="20000" data-bind="bed.w"><i>mm</i></label><label>Bed width<input type="number" min="100" max="5000" data-bind="bed.h"><i>mm</i></label></div>
+        <div class="row"><label>Laser cross, X<input type="number" step="0.1" data-bind="laser.x"><i>mm</i></label><label>Laser cross, Y<input type="number" step="0.1" data-bind="laser.y"><i>mm</i></label></div>
+        <p>Where the red cross falls, measured from the knife.</p>
+      </details>
+      <button id="gcode" class="wide">Download G-code</button>
+    </section>
+  </aside>
+  <div class="stage"><canvas id="view" tabindex="0" aria-label="Cutting bed"></canvas><p id="hint" role="status"></p></div>
+</main>
+<dialog id="ask"><p></p><form method="dialog"><button value="no">Cancel</button><button value="yes" class="danger">Start</button></form></dialog>
+<dialog id="cam">
+  <h2>Find the fabric with the camera</h2>
+  <p id="camhelp"></p>
+  <canvas id="camview"></canvas>
+  <div class="row"><button id="cammark">Mark bed corners</button><button id="camempty">Picture of empty bed</button><button id="camfind" class="primary">Find fabric</button><button id="camclose">Close</button></div>
+</dialog>
+<script type="module" src="src/ui/app.js"></script>
+</body>
+</html>
