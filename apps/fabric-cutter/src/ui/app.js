@@ -8,6 +8,7 @@ import { Machine, webSerialTransport } from '../core/machine.js';
 import { virtualTransport } from '../core/virtual.js';
 import { THEMES, cross, drawScene, shapesOf } from './draw.js';
 import { cameraDialog } from './camera.js';
+import { makerPanel } from './maker.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -404,6 +405,12 @@ $('camera').onclick = cameraDialog({
   getBed: () => P.bed, load: () => P.cam, store: (c) => { P.cam = c; changed(); }, blankProjector: (b) => { blank = b; project(); },
   onFound: (o) => { remember(); P.fabric.outline = o; flash = 'Fabric edge found. Check it against the cloth.'; changed(); },
 });
+makerPanel({ box: $('maker'), el, note, onPieces: (pieces) => {
+  if (job) throw new Error('Wait for the cut to finish first.');
+  P.pieces = pieces.map((p, i) => ({ ...p, id: `p${i}` })); P.placements = []; selected = null; undoStack = [];
+  $('warnings').replaceChildren();
+  changed();
+} });
 addEventListener('beforeunload', (e) => { if (job) e.preventDefault(); });
 bindInputs();
 changed();

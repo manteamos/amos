@@ -2,11 +2,22 @@
 // Needs Playwright. Run: npm run test:ui   (set SHOTS=dir to keep screenshots)
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const PORT = 5199, shots = process.env.SHOTS;
-const server = spawn(process.execPath, [new URL('../tools/serve.mjs', import.meta.url).pathname], { env: { ...process.env, PORT }, stdio: 'pipe' });
+let sent = null;
+const claude = createServer(async (req, res) => { // stand-in for the Claude API
+  let b = ''; for await (const c of req) b += c;
+  sent = JSON.parse(b);
+  const { cleanStyle } = await import('../src/core/style.js');
+  const answer = { garment: 'shirt', description: 'A regular short-sleeved shirt.', trousers: cleanStyle('trousers'), shirt: { ...cleanStyle('shirt'), sleeve: 'short' }, unsure: ['back yoke'], cannotDraft: [] };
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: sent.model, content: [{ type: 'text', text: JSON.stringify(answer) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }));
+});
+await new Promise((r) => claude.listen(0, '127.0.0.1', r));
+const server = spawn(process.execPath, [new URL('../tools/serve.mjs', import.meta.url).pathname], { env: { ...process.env, PORT, ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: `http://127.0.0.1:${claude.address().port}`, NO_PROXY: '127.0.0.1' }, stdio: 'pipe' });
 await new Promise((r) => server.stdout.once('data', r));
 const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 try {
@@ -20,6 +31,30 @@ try {
   const project = () => page.evaluate(async () => { await new Promise((r) => setTimeout(r, 400)); return JSON.parse(localStorage.getItem('fabric-cutter-project')); });
 
   await page.goto(`http://localhost:${PORT}/`);
+  // Make a pattern by hand first: missing and mistyped measurements are refused.
+  await page.click('#draft');
+  await page.waitForSelector('#maker .bad:has-text("Still needed: waist")');
+  const inches = { waist: 34, hip: 40, length: 41, inseam: 31, knee: 18, bottom: 16 };
+  for (const [k, v] of Object.entries({ ...inches, waist: 340 })) { await page.fill(`[data-measure=${k}]`, String(v)); await page.press(`[data-measure=${k}]`, 'Tab'); }
+  await page.click('#draft');
+  await page.waitForSelector('#maker .bad:has-text("Waist looks wrong")');
+  await page.fill('[data-measure=waist]', '34'); await page.press('[data-measure=waist]', 'Tab');
+  await page.click('#draft');
+  await page.waitForSelector('#pieces li:nth-child(8)');
+  assert.ok(await page.locator('#result .good').isVisible());
+  await shot(page, '0-maker');
+
+  // Photo: the server talks to a stand-in for Claude that says "short-sleeved shirt".
+  const jpeg = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; c.getContext('2d').fillRect(0, 0, 900, 900); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+  await page.setInputFiles('#photo', { name: 'shirt.png', mimeType: 'image/png', buffer: jpeg });
+  await page.waitForSelector('#maker .good:has-text("short-sleeved")');
+  assert.equal(await page.locator('[data-measure=wrist]').count(), 0, 'no wrist for short sleeves');
+  assert.equal(await page.locator('[data-measure=chest]').count(), 1);
+  assert.equal(sent.model, 'claude-opus-5-6');
+  assert.equal(sent.messages[0].content[0].source.media_type, 'image/jpeg');
+  assert.ok(!JSON.stringify(sent).includes('waist": 34'));
+
+  await page.click('#filebox summary');
   await page.click('#sample');
   await page.waitForSelector('#pieces li:nth-child(6)');
   await shot(page, '1-pattern');
@@ -110,4 +145,4 @@ try {
   await page.waitForFunction(() => document.querySelector('#stats dd')?.textContent === '10 of 10');
   assert.deepEqual(errors, []);
   console.log('UI flow passed');
-} finally { await browser.close(); server.kill(); }
+} finally { await browser.close(); server.kill(); claude.close(); }

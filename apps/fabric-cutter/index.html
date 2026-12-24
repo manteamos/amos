@@ -24,12 +24,15 @@
 <main>
   <aside>
     <section data-panel="pattern">
-      <label class="btn primary wide">Open pattern (DXF)<input id="dxf" type="file" accept=".dxf" hidden></label>
+      <details id="makerbox" open><summary>Make a pattern</summary><div id="maker"></div></details>
+      <details id="filebox"><summary>Use a pattern file</summary>
+      <label class="btn wide">Open pattern (DXF)<input id="dxf" type="file" accept=".dxf" hidden></label>
       <button id="sample" class="wide">Load sample trousers</button>
       <label>Drawing units
         <select id="units"><option value="">As stated in the file</option><option value="1">Millimetres</option><option value="10">Centimetres</option><option value="25.4">Inches</option></select>
       </label>
       <div id="warnings"></div>
+      </details>
       <ul id="pieces"></ul>
     </section>
     <section data-panel="fabric" hidden>

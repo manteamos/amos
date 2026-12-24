@@ -4,11 +4,16 @@
   "private": true,
   "type": "module",
   "description": "Projector-guided CNC fabric cutting: DXF patterns, nesting, projection mapping, knife toolpaths and GRBL control.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
     "start": "node tools/serve.mjs",
     "sample": "node tools/make-sample.mjs",
     "test": "node --test test/*.test.mjs",
     "test:ui": "node test/ui.e2e.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
   }
 }

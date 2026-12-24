@@ -1,9 +1,10 @@
 # Fabric cutter
 
 Software for a projector-guided CNC fabric cutter: a projector shows pattern pieces at real size on the
-cloth, you arrange them, and a steered knife cuts them out. It runs in the browser, has no dependencies,
-and works offline.
+cloth, you arrange them, and a steered knife cuts them out. It runs in the browser and works offline, except
+for reading a style from a photo.
 
+    npm install        # once
     npm start          # then open http://localhost:5180 in Chrome or Edge
 
 To try it without hardware: **Load sample trousers**, **Arrange automatically**, then on the Cut step choose
@@ -11,7 +12,7 @@ To try it without hardware: **Load sample trousers**, **Arrange automatically**,
 
 ## Steps
 
-1. **Pattern**: opens DXF files using the AAMA / ASTM D6673 garment layers (cut line, notches, grain, fold, drill
+1. **Pattern**: drafts trousers and shirts from a style and body measurements (below), or opens DXF files using the AAMA / ASTM D6673 garment layers (cut line, notches, grain, fold, drill
    holes, sew lines). Plain DXF drawings work too: closed shapes become cut lines.
 2. **Fabric**: a rectangle, an edge traced by clicking (on screen or on the cloth), or found by an overhead
    camera. Flaws, one-way cloth and stripe matching are respected.
@@ -19,6 +20,29 @@ To try it without hardware: **Load sample trousers**, **Arrange automatically**,
 4. **Projector**: open the second window on the projector and line up 4 or 9 marks. The app reports the error in mm.
 5. **Cut**: dry run with the knife up, then cut. Talks over USB to GRBL-family controllers that have an A axis
    (FluidNC, grblHAL), or saves G-code. Standard Grbl on an Arduino Uno has no A axis and will not work.
+
+## Making a pattern
+
+On the Pattern step: choose the style by hand or press **Read style from a photo**, check the choices, type the
+measurements in inches or centimetres, and press **Draft the pattern**. Seam allowances and hems are included.
+
+For cloth folded in half, choose **Folded** and cut, then **Remaining pieces** and cut those from a single layer.
+
+**Always sew a trial in cheap cloth first.** The drafting rules are simple proportional ones and have never been
+sewn or fitted on a person. Trousers: fit, pleats, front and back pockets. Shirts and kaftan tops: fit, sleeves,
+collar, opening, chest pockets, yoke, hem. Linings, interfacing and embroidery are not drafted.
+
+### Reading photos
+
+This uses the Claude API, which needs internet, a Claude Console account with credit, and one of these:
+
+    ant auth login     # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+
+To use a key, copy `.env.example` to `.env`, paste the key in and restart the app. Git ignores `.env`; never share it.
+
+The photo, shrunk and without its location data, is sent to Anthropic. Measurements are not. The default model needs
+30-day data retention; if it declines a photo, another Claude model answers. Set `STYLE_MODEL` in `.env` to use a
+different model. Claude recognises the style, not body sizes, and guesses what the photo does not show.
 
 ## Building the machine
 
@@ -30,6 +54,8 @@ The design figures and safety rules are in [docs/hardware.md](docs/hardware.md).
 | Path | Purpose |
 |---|---|
 | `src/core/dxf.js` | pattern import |
+| `src/core/style.js`, `draft.js` | style choices, measurements and pattern drafting |
+| `tools/serve.mjs`, `read-style.mjs` | local server and photo reader |
 | `src/core/nest.js` | automatic layout and exact clash check |
 | `src/core/toolpath.js`, `gcode.js` | blade path, corner lifts, overcut, G-code |
 | `src/core/homography.js`, `vision.js` | projector and camera mapping, fabric detection |
@@ -42,6 +68,7 @@ The design figures and safety rules are in [docs/hardware.md](docs/hardware.md).
 
 - **Never run on a real machine, projector or fabric.** Follow the first-run steps in
   [docs/hardware.md](docs/hardware.md).
+- The photo reader has been tested against a stand-in for Claude, not yet with real photos.
 - Import has been tested on DXF files written for the tests, not on exports from commercial pattern software.
 - One layer of cloth. No size grading (`.rul`), pen marking, conveyor feed, or SVG/PDF/HPGL import.
 - Projector lens distortion is not corrected; use 9 marks and watch the reported error.
