@@ -34,6 +34,13 @@ For cloth folded in half, choose **Folded** and cut, then **Remaining pieces** a
 sewn or fitted on a person. Trousers: fit, pleats, front and back pockets. Shirts and kaftan tops: fit, sleeves,
 collar, opening, chest pockets, yoke, hem. Linings, interfacing and embroidery are not drafted.
 
+### Several sizes from one design
+
+Under **Sizes**, say which size your measurements are, tick the sizes to cut, and set how much the chest or waist grows
+from one size to the next. Every size is drafted afresh, and its pieces carry the size label through layout and cutting.
+**Cut into sizes (Blender)** shows each size laid out as flat, labelled pieces. The other measurements grow in
+common proportions (`GROWTH` in `src/core/style.js`); check them against your own size chart.
+
 ### Trying it on in Blender
 
 After drafting, press **Try it on (Blender)**. The app sews the main pieces together on a body made from the
@@ -69,7 +76,7 @@ The design figures and safety rules are in [docs/hardware.md](docs/hardware.md).
 | `src/core/dxf.js` | pattern import |
 | `src/core/style.js`, `draft.js` | style choices, measurements and pattern drafting |
 | `tools/serve.mjs`, `read-style.mjs` | local server and photo reader |
-| `tools/blender.mjs`, `tools/blender/fit.py` | virtual fitting |
+| `tools/blender.mjs`, `tools/blender/` | virtual fitting (`fit.py`) and pieces by size (`cut.py`) |
 | `src/core/nest.js` | automatic layout and exact clash check |
 | `src/core/toolpath.js`, `gcode.js` | blade path, corner lifts, overcut, G-code |
 | `src/core/homography.js`, `vision.js` | projector and camera mapping, fabric detection |

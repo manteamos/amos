@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STYLES, MEASURES, cleanStyle, defaultMeasures, defaultStyle, styleSchema } from '../src/core/style.js';
-import { addAllowance, draft } from '../src/core/draft.js';
+import { STYLES, MEASURES, SIZES, gradeMeasures, cleanStyle, defaultMeasures, defaultStyle, styleSchema } from '../src/core/style.js';
+import { addAllowance, draft, draftSizes } from '../src/core/draft.js';
 import { area, bbox, closestOnPolygon, pointInPolygon, rect } from '../src/core/geom.js';
 import { nest, checkLayout } from '../src/core/nest.js';
 
@@ -87,4 +87,19 @@ test('photo answers are cleaned, and the schema lists every choice', () => {
   const s = styleSchema();
   assert.deepEqual(s.properties.shirt.required, Object.keys(STYLES.shirt.fields));
   assert.ok(Object.keys(MEASURES.shirt).length > 5);
+});
+
+test('sizes: each grows, the base is unchanged, and seams match in all of them', () => {
+  for (const g of ['trousers', 'shirt']) {
+    const m = defaultMeasures(g), s = defaultStyle(g), all = draftSizes(g, m, s, { base: 'M', sizes: [...SIZES].reverse(), step: 50 });
+    assert.deepEqual(all.map((x) => x.label), SIZES);
+    assert.deepEqual(all[2].pieces.map((p) => p.outline), draft(g, m, s).pieces.map((p) => p.outline));
+    const cloth = all.map((x) => x.pieces.reduce((a, p) => a + area(p.outline) * p.qty, 0));
+    for (let i = 1; i < cloth.length; i++) assert.ok(cloth[i] > cloth[i - 1]);
+    for (const x of all) { assert.ok(x.pieces.every((p) => p.size === x.label)); for (const [name, a, b] of draft(g, x.measures, s).checks) assert.ok(Math.abs(a - b) <= 8, `${x.label} ${name}`); }
+  }
+  assert.equal(gradeMeasures('trousers', { waist: 860 }, 'M', 'XL', 50).waist, 960);
+  const t = defaultMeasures('trousers'), st = defaultStyle('trousers');
+  assert.throws(() => draftSizes('trousers', t, st, { base: 'M', sizes: [], step: 50 }), /Tick at least one/);
+  assert.throws(() => draftSizes('trousers', { ...t, waist: 560, hip: 720 }, st, { base: 'M', sizes: ['XS'], step: 50 }), /Size XS: Waist looks wrong/);
 });

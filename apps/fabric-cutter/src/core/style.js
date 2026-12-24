@@ -72,3 +72,18 @@ export function styleSchema() {
     cannotDraft: { type: 'array', items: { type: 'string' }, description: 'Visible features that none of the choices cover, such as a hood, cargo pocket or embroidery panel' },
   });
 }
+
+export const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+
+// How much each measurement grows when the main ones (waist, hip, chest) grow by 1.
+// Common starting proportions, not a standard: a size chart from your own customers is better.
+const GROWTH = {
+  trousers: { waist: 1, hip: 1, length: 0.2, inseam: 0.1, knee: 0.35, bottom: 0.25 },
+  shirt: { chest: 1, waist: 1, hip: 1, shoulder: 0.25, neck: 0.25, length: 0.3, sleeve: 0.2, arm: 0.35, wrist: 0.1 },
+};
+
+/** Measurements for another size, `step` mm per size away from the base size. */
+export function gradeMeasures(garment, measures, base, size, step) {
+  const by = (SIZES.indexOf(size) - SIZES.indexOf(base)) * step;
+  return Object.fromEntries(Object.entries(measures).map(([k, v]) => [k, v + by * (GROWTH[garment][k] ?? 0)]));
+}

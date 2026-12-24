@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FitError, openLast, tryOn } from './blender.mjs';
+import { FitError, cutSizes, openLast, tryOn } from './blender.mjs';
 import { StyleError, readStyle } from './read-style.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -21,6 +21,7 @@ const actions = {
     return readStyle(image);
   },
   '/api/fit': tryOn,
+  '/api/sizes': cutSizes,
   '/api/fit/open': openLast,
 };
 

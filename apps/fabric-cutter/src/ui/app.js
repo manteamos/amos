@@ -295,7 +295,7 @@ function renderPieces() {
     n.onchange = () => { p.qty = Math.max(0, Math.min(200, Math.round(+n.value) || 0)); redo(); };
     const pair = el('input', { type: 'checkbox', checked: p.pair, disabled: locked() });
     pair.onchange = () => { p.pair = pair.checked; const flips = new Map(expandCopies(P.pieces).map((q) => [q.id, q.flip])); for (const q of P.placements) if (q.pieceId === p.id) q.flip = flips.get(q.id); redo(); };
-    return el('li', {}, c, el('div', {}, p.name, el('small', { textContent: `${Math.round(b.w)} × ${Math.round(b.h)} mm` })), n, el('label', { className: 'check' }, pair, 'Mirror every second one (left and right)'));
+    return el('li', {}, c, el('div', {}, p.size ? `${p.name}, ${p.size}` : p.name, el('small', { textContent: `${Math.round(b.w)} × ${Math.round(b.h)} mm` })), n, el('label', { className: 'check' }, pair, 'Mirror every second one (left and right)'));
   }));
 }
 function renderLayout() {

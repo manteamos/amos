@@ -2,7 +2,7 @@
 
 blender --background --factory-startup --python fit.py -- fitting.json output-folder
 
-Writes fitting.blend, front.png, back.png and result.json. Lengths are metres here, mm in the JSON.
+Writes result.blend, front.png, back.png and result.json. Lengths are metres here, mm in the JSON.
 Trousers and shirts are symmetrical, so one side is built and mirrored.
 """
 import json
@@ -620,7 +620,12 @@ def main():
         v.co -= n * 0.006
     ob = finish(cloth, end, strain, joined)
     stage(ob, out)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, 'fitting.blend'), compress=True)
+    for screen in bpy.data.screens:  # show the tightness colours as soon as the file is opened
+        for area in screen.areas:
+            if area.type == 'VIEW_3D':
+                area.spaces[0].shading.color_type = 'VERTEX'
+                area.spaces[0].region_3d.view_perspective = 'CAMERA'
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, 'result.blend'), compress=True)
     ordered = sorted(strain)
     result = {
         'zones': report, 'movingMm': round(moving / MM, 2),

@@ -57,6 +57,17 @@ try {
   await page.fill('[data-measure=waist]', '35'); await page.press('[data-measure=waist]', 'Tab');
   assert.equal(await page.locator('#fit *').count(), 0);
 
+  // One design in several sizes.
+  await page.locator('#maker select').filter({ hasText: 'One person' }).selectOption('M');
+  for (const s of ['S', 'XL']) await page.uncheck(`#sizes [value=${s}]`);
+  await page.click('#draft');
+  await page.waitForSelector('#result .good:has-text("M, L: 16 pieces")');
+  await page.waitForSelector('#pieces li:nth-child(16):has-text("L")');
+  await page.click('#cutup');
+  await page.waitForSelector('#fit h2:has-text("Size L: 15 pieces")');
+  await page.click('#fit img >> nth=0'); await page.click('dialog.big'); await page.waitForSelector('dialog.big', { state: 'detached' });
+  await shot(page, '0c-sizes');
+
   // Photo: the server talks to a stand-in for Claude that says "short-sleeved shirt".
   const jpeg = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; c.getContext('2d').fillRect(0, 0, 900, 900); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
   await page.setInputFiles('#photo', { name: 'shirt.png', mimeType: 'image/png', buffer: jpeg });

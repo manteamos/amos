@@ -5,7 +5,7 @@
 // solved to match, and their lengths are returned in `checks`.
 import { bezierPoints, closestOnPolygon, dist, pathLength, selfIntersects, signedArea } from './geom.js';
 import { normalisePiece } from './dxf.js';
-import { MEASURES } from './style.js';
+import { MEASURES, SIZES, gradeMeasures } from './style.js';
 
 const SEAM = 10;
 const curve = (...p) => bezierPoints(...p, 24);
@@ -285,4 +285,19 @@ export function draft(garment, measures, style, cloth = 'open') {
 export function fitting(garment, measures, style) {
   const r = draft(garment, measures, style);
   return { garment, measures: Object.fromEntries(Object.entries(measures).filter(([k]) => k in MEASURES[garment])), panels: r.fit, info: r.info };
+}
+
+/** One design in several sizes, each drafted afresh from its own measurements. */
+export function draftSizes(garment, measures, style, { base, sizes, step }, cloth = 'open') {
+  if (!SIZES.includes(base)) throw new Error('Choose which size your measurements are');
+  if (!(step >= 10 && step <= 150)) throw new Error('Each size should grow by between 1 and 15 cm (about 0.4 to 6 in).');
+  const wanted = SIZES.filter((s) => sizes.includes(s));
+  if (!wanted.length) throw new Error('Tick at least one size to cut');
+  return wanted.map((label) => {
+    const m = gradeMeasures(garment, measures, base, label, step);
+    try {
+      const r = draft(garment, m, style, cloth);
+      return { label, measures: m, pieces: r.pieces.map((p) => ({ ...p, size: label })), warnings: r.warnings };
+    } catch (e) { throw new Error(label === base ? e.message : `Size ${label}: ${e.message}`); }
+  });
 }
